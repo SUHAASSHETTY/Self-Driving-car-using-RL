@@ -1,0 +1,8 @@
+env:
+  name: CarRacing-v0
+
+training:
+  total_timesteps: 100000
+  policy: "CnnPolicy"
+  log_dir: "Training/Logs"
+  save_dir: "Training/Saved_Models"

@@ -1,0 +1,83 @@
+# ------------------------------
+# Python
+# ------------------------------
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+*.pkl
+*.pickle
+
+# Virtual environment
+venv/
+env/
+.venv/
+ENV/
+
+# Jupyter checkpoints
+.ipynb_checkpoints/
+
+# ------------------------------
+# Logs & Debug
+# ------------------------------
+logs/
+*.log
+evaluation_logs.txt
+tensorboard/
+tb_logs/
+wandb/
+
+# ------------------------------
+# RL Models / Checkpoints
+# ------------------------------
+models/
+*.pth
+*.pt
+*.onnx
+
+# SB3-specific files
+*monitor.csv
+*progress.csv
+*.npz
+
+# CarRacing temp frames
+frames/
+recordings/
+
+# ------------------------------
+# Cache & Temp
+# ------------------------------
+*.tmp
+*.temp
+tmp/
+temp/
+cache/
+.cache/
+data/
+
+# ------------------------------
+# Config & Secrets
+# ------------------------------
+*.json
+*.token
+*.secret
+*.env
+
+# ------------------------------
+# IDE / Editor Files
+# ------------------------------
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Mac / OS
+.DS_Store
+Thumbs.db
+
+# ------------------------------
+# Build / Distribution
+# ------------------------------
+dist/
+build/
+*.egg-info/

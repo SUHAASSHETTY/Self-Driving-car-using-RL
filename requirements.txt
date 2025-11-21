@@ -1,0 +1,19 @@
+# Core RL and ML libraries
+torch==2.2.0
+torchvision==0.17.0
+torchaudio==2.2.0
+stable-baselines3[extra]==1.8.0
+
+# Gym & environment dependencies
+gym==0.21.0
+box2d-py==2.3.5
+pyglet==1.5.27
+
+# Utilities
+opencv-python==4.9.0.80
+pyyaml==6.0.1
+tensorboard==2.15.1
+
+# Optional but recommended
+numpy==1.26.4
+pandas==2.2.1
