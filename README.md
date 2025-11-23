@@ -7,6 +7,8 @@ A complete reinforcement learning pipeline for training an autonomous driving ag
 [![Stable-Baselines3](https://img.shields.io/badge/SB3-1.8.0-green.svg)](https://stable-baselines3.readthedocs.io/)
 [![License](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
+![Alt text](https://github.com/SUHAASSHETTY/Self-Driving-car-using-RL/blob/main/src/screenshots/img1.jpeg) ![Alt text](https://github.com/SUHAASSHETTY/Self-Driving-car-using-RL/blob/main/src/screenshots/img3.jpeg)
+![Alt text](https://github.com/SUHAASSHETTY/Self-Driving-car-using-RL/blob/main/src/screenshots/img1.jpeg) ![Alt text](https://github.com/SUHAASSHETTY/Self-Driving-car-using-RL/blob/main/src/screenshots/img4.jpeg)
 ---
 
 ## Table of Contents
@@ -937,12 +939,6 @@ Current implementation limitations:
 
 ---
 
-## License
-
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
-
----
-
 ## Contributing
 
 Contributions are welcome! Please feel free to submit a Pull Request. For major changes, please open an issue first to discuss what you would like to change.
@@ -961,7 +957,4 @@ For questions or feedback, please open an issue on GitHub.
 
 ---
 
-<p align="center">
-  <i>Built with ❤️ for the reinforcement learning community</i>
-</p>
 
