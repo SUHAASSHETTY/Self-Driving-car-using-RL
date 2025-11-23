@@ -22,8 +22,7 @@ A complete reinforcement learning pipeline for training an autonomous driving ag
 9. [Installation & Setup](#9-installation--setup)
 10. [How the Agent Works Internally](#10-how-the-agent-works-internally)
 11. [Results & Output Interpretation](#11-results--output-interpretation)
-12. [Future Improvements](#12-future-improvements)
-13. [Acknowledgements](#13-acknowledgements)
+12. [Acknowledgements](#12-acknowledgements)
 
 ---
 
@@ -38,30 +37,6 @@ The pipeline includes:
 - **Evaluation Module**: Tests trained models and generates detailed per-step logs
 - **Data Collection**: Optional random episode collection for debugging
 - **Preprocessing Utilities**: Frame transformation, normalization, and validation
-
-### What is PPO (Proximal Policy Optimization)?
-
-PPO is a state-of-the-art policy gradient algorithm developed by OpenAI in 2017. In simple terms, PPO works by:
-
-1. **Collecting Experience**: The agent interacts with the environment, storing observations, actions, and rewards
-2. **Computing Advantages**: Determining which actions were better or worse than expected
-3. **Updating the Policy**: Adjusting the neural network to make good actions more likely, while using a "clipping" mechanism to prevent updates that are too large
-
-The key innovation of PPO is the **clipped surrogate objective**, which constrains policy updates to a trust region. This prevents the policy from changing too drastically in a single update, which could destabilize learning. Mathematically, PPO optimizes:
-
-```
-L(θ) = E[min(r(θ)Â, clip(r(θ), 1-ε, 1+ε)Â)]
-```
-
-Where `r(θ)` is the probability ratio between new and old policies, `Â` is the advantage estimate, and `ε` (typically 0.2) defines the clipping range.
-
-### What the Evaluation Script Does
-
-The evaluation script (`src/tester/evaluate.py`) loads a trained model and runs it through multiple episodes while:
-- Recording every state-action-reward tuple
-- Logging detailed step-by-step information to both console and file
-- Computing total episode rewards
-- Optionally rendering the environment for visual inspection
 
 ### Why Reinforcement Learning?
 
@@ -90,7 +65,7 @@ RL allows the agent to discover these behaviors through trial and error, potenti
 
 CarRacing-v0 is a top-down racing environment where an agent controls a car on procedurally generated tracks. Each episode presents a unique track configuration, requiring the agent to generalize its driving skills rather than memorize specific routes.
 
-### Observation / State Space
+### State
 
 #### Raw Observation Shape
 
@@ -149,7 +124,7 @@ observation_space = Box(low=0, high=255, shape=(96, 96, 3), dtype=np.uint8)
 
 This "pixels-to-actions" approach is more challenging than using engineered features but demonstrates true end-to-end learning.
 
-### Action Space
+### Action
 
 CarRacing-v0 uses a **continuous action space** with three dimensions:
 
@@ -257,15 +232,6 @@ An episode ends when any of these conditions are met:
 2. **Timeout**: 1000 frames elapsed
 3. **Failure**: Accumulated reward drops below threshold (extended off-track driving)
 
-### Reward Density Analysis
-
-| Reward Type | Frequency | Impact |
-|-------------|-----------|--------|
-| Tile progress | Intermittent (~every 10-30 frames) | High positive |
-| Frame penalty | Every frame | Low negative |
-| Off-track | Continuous while on grass | Medium negative |
-
-This creates a **dense reward signal**—the agent receives meaningful feedback at every timestep, unlike sparse reward environments where feedback only comes at episode end. Dense rewards significantly accelerate learning by providing clear gradient signals for policy improvement.
 
 ---
 
@@ -275,7 +241,7 @@ This creates a **dense reward signal**—the agent receives meaningful feedback 
 
 | Parameter | Value | Description |
 |-----------|-------|-------------|
-| Total Timesteps | 100,000 (configurable) | Environment interactions |
+| Total Timesteps | 600,000 (configurable) | Environment interactions |
 | Policy | CnnPolicy | Convolutional neural network |
 | Frame Stack | 3 frames | Temporal context |
 | Learning Rate | 3e-4 (default) | PPO optimizer LR |
@@ -357,35 +323,6 @@ model.save(str(model_path))
 - Incrementally improve models
 - Experiment with different timestep budgets
 - Preserve training progress
-
-### Training Speed Measurement
-
-The training callback tracks performance metrics in real-time:
-
-```python
-steps_per_sec = current_steps / elapsed_time
-```
-
-**Typical speeds** (varies by hardware):
-| Hardware | Approximate Speed |
-|----------|------------------|
-| CPU only | 50-150 steps/sec |
-| GPU (CUDA) | 200-500 steps/sec |
-| High-end GPU | 500-1000+ steps/sec |
-
-### ETA Calculation
-
-The training script displays estimated time remaining:
-
-```python
-remaining_steps = total_timesteps - current_steps
-eta_seconds = remaining_steps / steps_per_sec
-
-# Display format: HH:MM:SS
-print(f"⏳ ETA: {hours:02d}:{minutes:02d}:{seconds:02d}")
-```
-
-This provides real-time feedback on training progress, helping users plan computational resource allocation.
 
 ---
 
@@ -686,7 +623,7 @@ carracing-rl/
 ### Step 1: Clone Repository
 
 ```bash
-git clone https://github.com/yourusername/carracing-rl.git
+git clone https://github.com/SUHAASSHETTY/Self-Driving-car-using-RL
 cd carracing-rl
 ```
 
@@ -960,131 +897,8 @@ Current implementation limitations:
 
 ---
 
-## 12. Future Improvements
 
-### Reward Shaping Enhancements
-
-| Technique | Description | Expected Benefit |
-|-----------|-------------|------------------|
-| Speed bonus | Reward for maintaining velocity | Faster lap times |
-| Centering reward | Bonus for staying mid-track | Smoother driving |
-| Angle penalty | Penalize extreme steering | Reduced oscillation |
-| Progress velocity | Reward track progress rate | Efficiency |
-
-Example implementation:
-```python
-def shaped_reward(obs, action, base_reward):
-    speed_bonus = calculate_speed(obs) * 0.1
-    centering_bonus = track_center_distance(obs) * -0.05
-    steering_penalty = abs(action[0]) * -0.02
-    return base_reward + speed_bonus + centering_bonus + steering_penalty
-```
-
-### CNN Architecture Improvements
-
-**Current architecture limitations:**
-- Fixed kernel sizes
-- No attention mechanisms
-- Limited receptive field
-
-**Potential improvements:**
-
-1. **Residual connections**:
-```python
-class ResBlock(nn.Module):
-    def forward(self, x):
-        return x + self.conv_block(x)
-```
-
-2. **Spatial attention**:
-```python
-class SpatialAttention(nn.Module):
-    # Focus on track-relevant regions
-```
-
-3. **Deeper networks**:
-- More convolutional layers
-- Batch normalization
-- Dropout for regularization
-
-### Hyperparameter Optimization
-
-Key hyperparameters to tune:
-
-| Parameter | Default | Tuning Range | Impact |
-|-----------|---------|--------------|--------|
-| Learning rate | 3e-4 | 1e-5 to 1e-3 | Convergence speed |
-| Batch size | 64 | 32 to 256 | Gradient stability |
-| n_steps | 2048 | 512 to 4096 | Bias-variance tradeoff |
-| gamma | 0.99 | 0.95 to 0.999 | Future reward weighting |
-| gae_lambda | 0.95 | 0.9 to 0.99 | Advantage estimation |
-| clip_range | 0.2 | 0.1 to 0.3 | Policy update magnitude |
-| ent_coef | 0.0 | 0.0 to 0.1 | Exploration bonus |
-
-**Recommended approach:**
-- Use Optuna or Ray Tune for automated search
-- Start with learning rate and batch size
-- Fine-tune GAE parameters last
-
-### Multi-Frame Stacking Variations
-
-Experiment with different temporal configurations:
-
-| Configuration | Frames | Skip | Total Context |
-|---------------|--------|------|---------------|
-| Current | 3 | 1 | 3 timesteps |
-| Extended | 4 | 1 | 4 timesteps |
-| Sparse | 3 | 2 | 6 timesteps |
-| Deep | 4 | 3 | 12 timesteps |
-
-**Implementation:**
-```python
-env = VecFrameStack(env, n_stack=4)  # More temporal context
-```
-
-Frame skipping can provide longer temporal context without increasing input dimensionality proportionally.
-
-### Domain Randomization
-
-Improve generalization through environment variation:
-
-1. **Visual randomization**:
-   - Random track colors
-   - Lighting variations
-   - Weather effects (simulated)
-
-2. **Physics randomization**:
-   - Friction coefficients
-   - Car mass variations
-   - Steering sensitivity
-
-3. **Track randomization**:
-   - Increased procedural variation
-   - Different track widths
-   - Obstacle introduction
-
-### Additional Algorithmic Improvements
-
-| Technique | Description | Complexity |
-|-----------|-------------|------------|
-| **SAC** | Soft Actor-Critic for better exploration | Medium |
-| **TD3** | Twin Delayed DDPG for stability | Medium |
-| **Rainbow DQN** | Combination of DQN improvements | High |
-| **World Models** | Learn environment dynamics | High |
-| **Curiosity-driven** | Intrinsic motivation | Medium |
-| **Multi-agent** | Self-play for racing | High |
-
-### Infrastructure Improvements
-
-1. **Parallel training**: Use `SubprocVecEnv` for multiple environments
-2. **Mixed precision**: FP16 training for speed
-3. **Distributed training**: Multi-GPU support
-4. **Experiment tracking**: MLflow or Weights & Biases integration
-5. **Automated evaluation**: Periodic checkpoint assessment
-
----
-
-## 13. Acknowledgements
+## 12. Acknowledgements
 
 ### Libraries and Frameworks
 
@@ -1150,3 +964,4 @@ For questions or feedback, please open an issue on GitHub.
 <p align="center">
   <i>Built with ❤️ for the reinforcement learning community</i>
 </p>
+
